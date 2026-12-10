@@ -207,3 +207,23 @@ backfill: check-env ## Re-embed into knowledge_v2 with a new model (MODEL=voyage
 .PHONY: cutover
 cutover: check-env ## Flip the active collection/index to the backfilled set (TO=knowledge_v2)
 	$(PY) -m pipeline.cutover $(if $(TO),--to $(TO))
+
+# ---------------------------------------------------------------------------
+# Demo (see demo/DEMO.md)
+# ---------------------------------------------------------------------------
+
+.PHONY: demo
+demo: ## Guided demo: reset, ingest, crash the worker mid-embedding, resume, agent (ARGS="--fresh")
+	./demo/run-demo.sh $(ARGS)
+
+.PHONY: demo-reset
+demo-reset: check-env ## Wipe demo data so the next ingest re-embeds from chunk 0 (keeps Atlas indexes)
+	$(PY) -m demo.reset --yes $(if $(ONLY),--only $(ONLY))
+
+.PHONY: demo-watch
+demo-watch: check-env ## Live chunk progress for one key from MongoDB + Temporal (KEY=frankenstein.md)
+	$(PY) -m demo.watch --key $(or $(KEY),frankenstein.md)
+
+.PHONY: demo-inspect
+demo-inspect: check-env ## Show collections, index status and a sample chunk document in Atlas
+	$(PY) -m demo.inspect_atlas

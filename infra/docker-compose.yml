@@ -15,7 +15,9 @@ name: teamporal-app
 
 services:
   minio:
-    image: minio/minio:latest
+    # minio/minio was removed from Docker Hub; pgsty/minio is a maintained community build
+    # of the same AGPL source (console included). Pinned so the demo is reproducible.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: temporal-minio
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
@@ -38,7 +40,7 @@ services:
 
   # One-shot: create the bucket and subscribe ObjectCreated events to the webhook target.
   minio-setup:
-    image: minio/mc:latest
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
     container_name: temporal-minio-setup
     depends_on:
       minio:
